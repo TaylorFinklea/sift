@@ -1,6 +1,6 @@
 # Sift Cloudflare deployment
 
-Initial launch completed on 2026-11-01 under the approved `cloudflare-launch.md` plan. Initial runtime/frontend source was `f0825fc`; that launch changed no application code. Existing Workers Free billing and local SQLite were preserved.
+Initial launch completed on 2026-11-01 under an owner-approved launch plan. Initial runtime/frontend source was `f0825fc`; that launch changed no application code. Existing Workers Free billing and local SQLite were preserved.
 
 ## Current release — 2026-11-26 (configured hostnames, refreshed UI)
 

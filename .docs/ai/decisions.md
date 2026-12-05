@@ -1,29 +1,42 @@
 # Decisions
 
-- **Server storage:** collections, runs, and decisions live on the server so devices share history: SQLite for the container and D1 for Cloudflare Workers.
-- **Container authentication boundary:** the existing access proxy authenticates users. The container does not implement accounts or trust identity headers; network reachability must be restricted to the authenticated proxy. The Cloudflare runtime separately verifies signed Access assertions and the configured owner identity.
-- **Proxy writes:** require one configured exact HTTPS origin and a matching same-origin `Origin` on mutations. This is a CSRF check, not user authentication.
-- **Runtime portability:** built-in `node:sqlite` keeps container hosting self-contained. A separate Cloudflare entry uses D1; the original Product Design/Sites packaging entry remains intact.
-- **Sort history:** each run holds an immutable copy of its card snapshot; later rounds copy only cards kept in the completed parent. Undo marks the latest decision while retaining it in the audit history.
+Durable product and architecture decisions, oldest first.
 
-- **2026-11-01 — Cloudflare hosting selected:** Workers with D1 is the intended cloud host; preserve the container/SQLite option. This supersedes the earlier deferred hosting choice. Local implementation/verification is approved; live resources, DNS, Access changes, deployment, and data migration await final approval.
-- **2026-11-01 — Separate authentication by hostname:** main app at `sift.example.com` uses Cloudflare Access; API at `api.sift.example.com` uses named revocable bearer keys generated in the authenticated main app. No key-management authority is exposed through API keys. Store key digests, show new secrets once.
+## Foundations
 
-- **2026-11-01 — Optional card context:** retain `detail` as the compatible description field and add optional `pros`/`cons` arrays. Legacy snapshots default to empty lists when read; no destructive migration is needed. Structured editing preserves card IDs; old runs retain their own copied context.
+- **Server-side storage.** Collections, rounds and answers live on the server so every device sees the same history: SQLite in the container and D1 on Cloudflare Workers.
+- **Portable runtime.** The container uses Node's built-in `node:sqlite`, so it needs no database service. Cloudflare has its own entry point on D1. The original static Sites packaging entry stays intact.
+- **Immutable history.** Each round keeps its own copy of the cards it started with, and a later round starts with the cards kept in the previous one. (Rating rounds, added on 2026-11-07, carry every card forward.) Undo marks an answer as undone instead of deleting it.
+- **Container trust boundary.** An access proxy in front of the container authenticates users. The container has no accounts and never trusts identity headers, so it must be reachable only through that proxy. Writes must come from one configured HTTPS origin. That check prevents cross-site request forgery but isn't authentication.
 
-- **2026-11-01 — API-key defaults:** named keys default to read-only access and 90-day expiry; the owner can explicitly choose read/write and 30-day or no expiry. All key administration stays on the Access-protected app host. Browser app requests remain same-origin and never use a bearer key.
+## 2026-11-01: Cloudflare hosting
 
-- **2026-11-03 — Sort plans and preserved revisions:** user approved per-sort plans (default one named Round 1, custom names and optional keep presets, add future rounds anytime), mobile answer review and skip-to-end. Collections remain reusable card sets; sessions own ordered plans and runs remain round snapshots. Earlier answer changes after descendants exist create a new revised path; original decisions and downstream snapshots remain intact. Direct changes in the latest round preserve an audit trail and revision checks. Started round caps/counts are not silently altered by plan edits. Skips persist pending queue order without becoming decisions. Additive local SQLite/D1 migrations and both-runtime tests precede any separately authorized live migration/deployment.
-- **2026-11-03 — Dark responsive cards:** user replaced the white card preference with dark navy/light text, direct finger-following movement, red left/green right intensity based on drag distance, threshold commit and snap-back. Preserve context scrolling and safe cancellation; drag feedback is local and only completed actions save.
+- **Workers and D1** are the cloud host, and container hosting remains supported.
+- **Authentication by hostname.** The app hostname sits behind Cloudflare Access, and the Worker verifies the signed Access token itself. A separate API hostname accepts named, revocable bearer keys. Keys are created and revoked only in the signed-in app, shown once and stored as SHA-256 digests.
+- **Key defaults.** New keys are read-only and expire after 90 days unless the owner picks read/write, 30 days or no expiry.
+- **Card context.** Cards gain an optional description, pros and cons. Older cards read as having none, so no destructive migration was needed, and edits keep card IDs stable.
 
-- **2026-11-03 — Migration and audit parity:** existing parent chains are backfilled to root sort sessions before assigning foreign keys; historical branches retain actual keep caps while legacy plan presets use the maximum cap for each round number. Forks clone the complete decision audit graph and remap replacement links within the new path, enabling repeated Undo without touching original decisions. D1 child creation inserts under parent/plan CAS first and updates session revision only after that unique child exists; all in-place answer/Undo mutations recheck descendant absence. Parent lookups use an explicit index. These rules preserve history and reject concurrent changes without partial plan mutations.
+## 2026-11-03: Sort plans and revisions
 
-## 2026-11-06 — Explicit portable library transfer
+- **Plans belong to each sort.** A collection is a reusable set of cards. Each sort has its own plan: one round named Round 1 by default, with custom names, optional keep limits and more rounds added at any time.
+- **Changing the past forks.** Changing an answer after later rounds exist creates a revised path. The original answers and later rounds stay intact, and a round's keep limit can't change once it has started.
+- **Skip for now** moves a card to the end of the current round's queue without recording an answer or using up a keep, and it persists across devices.
+- **Dark draggable cards.** Cards are dark navy with light text and follow the finger, glowing green toward Keep and red toward Let go. A release past the threshold commits; anything short snaps back, and only completed actions are saved.
+- **Safe migrations and concurrency.** Schema changes are additive and tested on both runtimes before any production migration. Forks copy the full answer history, writes check the revision they were based on, and conflicting writes fail without partial changes.
 
-The owner approved manual bidirectional `.sift.json` import/export across the website and native app, superseding the earlier no-website-import boundary. Accounts, databases, and automatic sync remain independent. The versioned archive retains native immutable records and fixed snapshots; the web runtime keeps canonical records beside editable SQL projections. Every collection revision leaf is usable on the website, and per-version exports include the complete logical bundle. Imports are additive, previewed and atomic; identical records skip and conflicting bundles use stable alternate identities. No secrets, CloudKit state, or account bindings travel in a file.
+## 2026-11-06: Portable transfer
 
-Web histories preserve the decisions, undo/replacement links, snapshots and current pending order actually recorded by the website. Its prior schema has no chronological skip/plan-edit event stream; exported normalization actions describe the captured state and do not invent original event times. Recorded later-round caps may equal incoming card counts to preserve valid website histories; native creation retains its existing strictly reducing defaults. Transfer acceptance is local and synthetic; website deployment, D1 production migration and a new TestFlight upload require separate authorization.
+- **Explicit import and export, no automatic sync.** The website and the native app exchange versioned `.sift.json` archives. Accounts and databases stay separate.
+- **Imports never overwrite.** Imports are previewed and atomic. Identical records are skipped, and conflicting ones become separate complete versions. No secrets, CloudKit state or account bindings travel in a file.
+- **Recorded state, not invented chronology.** The website stores no full event stream. Where it lacks one, an export adds normalization actions that reproduce the recorded plan and queue state. Those actions take their timestamps from stored row times, so they don't claim to be the original sequence of events.
 
-## 2026-11-07 — Numeric card details and rating rounds
+## 2026-11-07: Numeric values and rating rounds
 
-Numeric facts belong to immutable collection/card revisions; rating answers belong to a specific sort round and path. Collection-level field definitions use stable UUIDs with optional per-card values. Rating rounds carry a fixed named scale, never a keep cap; they retain all incoming cards for subsequent rounds. Explicit Save records an answer; slider movement is a local draft. Zero is distinct from unanswered. Started round type/scale are immutable. The protocol contract is shared with the other repository; new numeric semantics require record/archive v2 and new readers retain legacy v1 support. Historical payload bytes/IDs remain unchanged. Website SQL migration is additive and retains its original decision audit table. No production migration, deployment, upload or CloudKit schema action is authorized by this feature.
+- **Numeric facts belong to cards, ratings to rounds.** Collections define numeric fields such as cost or weight, with optional per-card values. Rating answers belong to a specific round and path.
+- **Rating rounds.** Each uses a fixed named scale (default 0–10, step 1) instead of a keep limit and carries every card into the next round. Only an explicit Save records an answer, and zero is a valid answer distinct from unanswered.
+- **Explicit version gates.** Records with numeric data use transfer version 2, and everything else stays version 1. New readers accept both, and older apps reject version 2 instead of silently dropping numeric data.
+
+## 2026-11-20: Public release
+
+- **Fresh history.** The public repository started from one clean commit, because the private history carries personal identifiers. Later changes are synced file by file, each push approved by the owner and preceded by a leak check.
+- **Hostnames come from configuration.** The Worker reads its hostnames from `SIFT_APP_HOST` and `SIFT_API_HOST` and refuses requests without them, so the repository carries only placeholders.

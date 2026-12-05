@@ -1,38 +1,25 @@
 # Roadmap
 
-This file records product direction and milestones. Use project-local Beads for actionable work, ownership and status; the compact phone layout is tracked as `sift-tvu`, with its release in `sift-avn`.
+Product direction and milestones. Actionable AI work is tracked in a local Beads issue store, which is not part of the public repository.
 
-## Follow-ups, not yet authorized
+## Next, each needing owner approval
 
-- **Public release of the repository.** The working tree is scrubbed; the history still carries the owner's Gmail as commit author plus older identifiers. Done 2026-11-21: published as https://github.com/TaylorFinklea/sift from a fresh single-commit history, CI green. Open: how later changes reach the public repo (each sync is a separate, owner-approved push). Each step needs owner approval.
-- **Alerting.** No uptime check or alerts exist; add them before anyone else relies on the hosted copy.
-- **Public read-only demo.** Visitors cannot use the Access-protected live site. A demo mode with sample data would need its own security review.
-- **Single API implementation.** `server/index.js` and `cloudflare/index.js` duplicate the API; consider one shared request core with two storage adapters.
+- **Alerting.** Add an uptime check and alerts before anyone else relies on the hosted copy.
+- **One API implementation.** `server/index.js` and `cloudflare/index.js` duplicate the API. Move to one shared request core with two storage adapters.
+- **Public privacy and support pages.** Decide the public contact and data-removal policy, then plan the Cloudflare Access change that makes only those two pages public.
+- **Public read-only demo.** Visitors can't use the Access-protected site. A demo mode with sample data would need its own security review.
+- **Capacity.** Measure production CPU on the Workers Free plan with realistic libraries and first requests.
+- **Physical devices.** Verify home-screen installation on iPhone and iPad, launching the installed app, and Access session renewal.
 
-- Qualify representative production CPU (including first requests and realistic library/history sizes). Local samples and deployment smoke do not establish Free-plan capacity or an aggregate speedup. Keep existing Free billing unless separately approved.
-- Verify physical iPhone/iPad home-screen installation, installed-app launch and Access session renewal; verify the user's first intended cloud collection save.
+## Shipped
 
-## Completed
-
-- **H5 — Deploy rounds/review/Skip/dark cards and B1.** User-approved source `a17577d` was published as deployment `02853707-9dd0-45c7-a412-988a675cc61e`, version `2b7d5461-7777-4e44-8cb7-9e291061e15b`. Only0003 applied after secure backup+restore rehearsal and independent Sol gate. Legacy fingerprints/counts unchanged, session/queue/FK checks clean, owner/new-bundle/mobile-review/round-editor/PWA checks and anonymous/forged/API denials passed. Domain/Access/key/Free/local SQLite state preserved; no fixtures or real sort writes. See deployment record for backup/rollback limits. No physical-device or CPU-capacity claim.
-
-- **R1 — Flexible round plans (local).** Default one Round 1, custom titles, optional future keep presets and add-round editing are implemented per sort/session. SQLite/D1 additive legacy migrations preserve existing chains/actual caps/card snapshots. Started round caps/counts are protected; planned presets validate against actual incoming cards before starting.
-- **R2 — Review, revise and skip (local).** Mobile filters, Previous/Next and explicit answer changes preserve audit history and enforce keep caps. Changes after descendants create a revised path, retaining originals; replacement Undo and full fork audit graphs match across runtimes. Skip persists pending order without counts or decisions and returns last. Concurrency/partial-write regressions and indexed parent reads pass.
-- **R3 — Dark direct-manipulation cards (local).** Dark navy/light text, finger tracking/tilt, stronger green/right and red/left glow, safe release/snapback, scroll resets and desktop controls are implemented. Integrated tests66/66, production/Sites build, isolated mobile/Worker browser QA, native Sol and completed direct Ollama reviews passed. Details in `docs/reviews/rounds-review.md`; no deployment. Local synthetic demo remains on3002.
-
-- **B1 — Save pending card names (local).** Save now includes newline-separated names still in the bulk-entry box; Add cards remains available. Existing card IDs/context/order and 2–500/title validation preserved, and drafts are not mutated on failed validation. Focused tests6/6 and production build passed. Isolated mobile browser390x844 verified Save-without-Add→4cards, validation retry→2cards, Add→Save→2cards without duplicates; no console errors. Independent read-only Sol review ready. Included in deployed H5; Add cards is optional on the live app.
-
-- **H4 — Deploy reviewed P1/M1 update.** User-approved `784799d` is published as version `995a45b6-a95e-4ec4-b743-85b2fff923b4`, deployment `bf6565b5-2302-4601-96c5-80b24e9b6836`. Preflight/build/dry-run, independent Sol release review, owner/new-bundle/PWA/mobile-header checks, anonymous/forged Access denial and API missing-bearer 401 passed. Existing domain IDs, disabled dev/previews and D1 aggregates unchanged; no migrations/data/keys/policy/billing/local SQLite changes. Short smoke 34 requests,0 errors,P99~9.1ms is neither version-segregated nor representative capacity evidence. See deployment record/ignored receipt for rollback and exact verification.
-
-- **P1 — Local Worker CPU optimization.** Imported Access public keys are reused only for the exact cached JWKS object; signatures/claims still verify per request and bearer revocation still queries D1. Same-ID rotation regression passes. Three alternating workerd trials (1,000 warm API and 1,000 asset requests each) found repeated import samples removed; warm API median 0.665 → 0.688 ms and assets 0.559 → 0.508 ms with overlapping ranges. These are local active-sample estimates, excluding idle but including program/GC, after setup; no aggregate speedup, billed CPU, true cold-start or production P99 claim. Independent native Sol and completed direct text-only `glm-5.3-flash:cloud` reviews passed. No deployment.
-- **M1 — Mobile swipe and PWA reliability.** Single-finger left/right, vertical scroll, cancellation, multitouch, keep cap and undo passed isolated browser QA; desktop H/L/Z retained. Immediate offline read-only mode, offline form explanations and preserved inputs, delayed reconnect write gating and stale cache rejection verified. Full cloud header fits 320/360/390 px and landscape; nav targets 47 px, install/undo 44 px, choices 48 px. Manifest uses credentials for Access, includes maskable icon, and Chromium reports no manifest/installability errors. iOS install instructions and standalone hiding implemented; physical installation remains unverified. Latest full tests 47/47, production build, diff check and independent Sol review passed.
-
-- **H3 — Publish and verify.** Owner-only main app and bearer API are live at the approved hosts with a fresh D1 library. TLS, anonymous/forged denial, actual owner UI, key read/write/admin boundaries, same-key revocation/reload, empty data and disabled dev/preview URLs passed. All test keys are revoked. SQLite and existing Free billing were preserved. See `docs/cloudflare-deployment.md` for exact receipts and limits.
-
-- **K1 — Vim desktop shortcuts.** H/Left lets go, L/Right keeps, Z undoes. Updated desktop hints, existing guard/mapping tests, production build, browser key/undo checks, and independent Sol review passed.
-
-- **H1 — Workers/D1 support.** Depends on C1. Preserve container/SQLite hosting. Verified: migration-backed local D1 tests demonstrate collection/history parity, atomic keep caps, undo, and stale-edit protection.
-- **H2 — Local Access and API keys.** Depends on H1. The local runtime verifies Access for the intended main host `sift.example.com` and bearer keys for `api.sift.example.com`; key creation/revocation stays in the main app. Verified: missing/forged/expired Access assertions, missing/invalid/revoked API keys, cross-host administration, and stale concurrent writes are rejected; keys are shown once and stored only as digests. Local browser/runtime tests and independent Sol plus direct Ollama review pass.
-
-- **C1 — Optional card context.** Independently optional description, pros, and cons in the builder/sorting card; stable IDs, legacy compatibility, saved/refinement snapshots, and readable long notes. Verified by 27 tests, subsequent focused editor/keyboard checks and builds, desktop/phone browser checks, and independent Sol review.
-- Initial MIT/container v1: sorting, collections/history, keep limits/refinement, responsive controls, offline read-only browser behavior, container persistence, and independent reviews (`5aabc5a`).
+- **2026-12-04: showcase cleanup.** Final README; internal QA captures, superseded plans and tracker data removed from the public repository.
+- **2026-11-26: configured hostnames and refreshed UI.** Hostnames come from configuration and the Worker fails closed without them. A cleaner interface, a front end split into views, dialogs, components and libraries, and History grouped by sort.
+- **2026-11-21: public repository.** Fresh-history source release with CI.
+- **2026-11-09: collection actions and responsive forms.** Start or Resume as the primary action, compact icon actions with accessible names, and round and rating forms that resize without overlap.
+- **2026-11-09: numeric values and rating rounds.** Cards carry numeric facts such as cost or weight, and rating rounds score every card on a named scale. Archives with numeric data use transfer version 2, so older apps reject that data instead of dropping it.
+- **2026-11-06: portable transfer.** Export one collection with its history, or the whole library, as `.sift.json`. Imports are previewed, skip identical data and keep conflicts as separate versions.
+- **2026-11-03: round plans, review and compact phones.** Named rounds with optional keep limits, browsing and changing earlier answers through revised paths, Skip for now, draggable dark cards, and a compact phone layout.
+- **2026-11-02: mobile and PWA reliability.** Safe swipe handling (scrolling, cancelled and multitouch gestures never record choices), offline read-only mode with reconnect checks, and reuse of imported Access signing keys in the Worker.
+- **2026-11-01: Cloudflare launch.** Workers and D1 with Cloudflare Access for the app and revocable, hashed bearer keys for the API. Also shipped: optional card descriptions, pros and cons, and H/L/Z keyboard shortcuts.
+- **First version.** Sorting, collections and history, keep limits, offline read-only browsing and container hosting on Node.js with SQLite, under the MIT license.

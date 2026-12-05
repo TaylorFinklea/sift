@@ -24,6 +24,6 @@ All five were repaired and re-reviewed. The final source verdict was **ready**, 
 - Worker: Node 24 Alpine image built; isolated runtime served the shell, manifest, service worker and SQLite API; same-origin create returned 201, cross-origin write returned 403, and data survived container restart. The isolated container/volume were removed.
 - Lead: actual browser creation/editing, custom labels, keep cap, undo, reload, saved result snapshots, refinement/history, completed-round undo, keyboard guards and D/Z controls passed.
 - Lead: the service worker activated with root shell and seven local WOFF2 files cached; disconnected reload and history browsing were read-only, then online controls recovered. The manifest parsed with no errors.
-- Lead: `design-qa.md` records full and focused visual comparisons and the final **passed** result at desktop, phone, and tablet sizes.
+- Lead: `design-qa.md` (removed in the 2026-12-04 cleanup) recorded full and focused visual comparisons and the final **passed** result at desktop, phone, and tablet sizes.
 
 Live proxy integration and physical device installation are deployment/acceptance follow-ups, not claims made by these source reviews.

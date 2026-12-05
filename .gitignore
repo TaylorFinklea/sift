@@ -15,3 +15,6 @@ coverage/
 *.db
 .beads-credential-key
 .beads/proxieddb/
+
+# Local Beads task tracker (kept out of the public repository)
+.beads/

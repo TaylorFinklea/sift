@@ -16,7 +16,5 @@
 These record how the project was built and released. They are kept for history and are not needed to use or run Sift.
 
 - [`reviews/`](reviews/): adversarial review reports and receipts from independent models, one set per feature and release
-- [`cloudflare-launch.md`](cloudflare-launch.md) and [`cloudflare-deployment.md`](cloudflare-deployment.md): the production launch plan and deployment records
-- [`app-store-website-access-plan.md`](app-store-website-access-plan.md): the plan for public privacy and support pages
-- [`design/`](design/) and [`qa/`](qa/): the original design concept and visual QA captures, with [`design-qa.md`](design/design-qa.md)
+- [`cloudflare-deployment.md`](cloudflare-deployment.md): production release records
 - [`screenshots/`](screenshots/): current screenshots used in the README
