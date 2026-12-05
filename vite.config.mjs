@@ -12,7 +12,8 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 4173,
     strictPort: true,
-    allowedHosts: ["terminal.local"],
+    // Extra hostnames for opening the dev server from another device, comma-separated.
+    allowedHosts: (process.env.SIFT_DEV_ALLOWED_HOSTS ?? "").split(",").map((host) => host.trim()).filter(Boolean),
     proxy: {
       "/api": {
         target: "http://127.0.0.1:3000",

@@ -2,7 +2,7 @@
 
 ## 1. Verification that prior findings are actually fixed in source
 
-**a) Vite LAN exposure — fixed.** `vite.config.mjs` now binds `server: { host: "127.0.0.1", port: 4173, strictPort: true, allowedHosts: ["terminal.local"] }`. Loopback-only; no `0.0.0.0`/`true`. Server dev/prod binds `127.0.0.1` (`server/index.js`: `const host = trustProxy ? "0.0.0.0" : "127.0.0.1"`, loopback unless the explicit `SIFT_TRUST_PROXY_AUTH=1` deployment flag). `compose.yaml` publishes only `127.0.0.1:3000`. Consistent with proxy-as-boundary scope.
+**a) Vite LAN exposure — fixed.** `vite.config.mjs` now binds `server: { host: "127.0.0.1", port: 4173, strictPort: true, allowedHosts: ["<redacted-local-hostname>"] }`. Loopback-only; no `0.0.0.0`/`true`. Server dev/prod binds `127.0.0.1` (`server/index.js`: `const host = trustProxy ? "0.0.0.0" : "127.0.0.1"`, loopback unless the explicit `SIFT_TRUST_PROXY_AUTH=1` deployment flag). `compose.yaml` publishes only `127.0.0.1:3000`. Consistent with proxy-as-boundary scope.
 
 **b) Hidden-view keyboard mutations — fixed.** `src/sort-keyboard.js`: `if (view !== "sort" || isTyping || hasDialog || metaKey || ctrlKey || altKey) return null;`. `App.jsx` keydown handler computes `typing` for `INPUT/TEXTAREA/SELECT/contentEditable`, passes `hasDialog: Boolean(dialog)`, and `decide`/`undo` re-guard `view === "sort"`, `run`, `activeCard`, `busy`, `isOffline`, `canUndo`. Tests in `tests/sort-keyboard.test.mjs` cover non-sort views, typing, dialogs, modifiers.
 

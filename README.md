@@ -97,7 +97,7 @@ npm run dev:server   # API on http://127.0.0.1:3000, data in .local/sift.sqlite
 npm run dev          # app on http://localhost:4173, proxies /api to the server
 ```
 
-Run the two commands in separate terminals. A new database starts with a fictional example collection, Personal Values. Set `SIFT_SEED_DEMO=0` for an empty library, or `SIFT_DB_PATH` to keep data somewhere else.
+Run the two commands in separate terminals. To open the app from another device, list its hostnames in `SIFT_DEV_ALLOWED_HOSTS`, separated by commas. A new database starts with a fictional example collection, Personal Values. Set `SIFT_SEED_DEMO=0` for an empty library, or `SIFT_DB_PATH` to keep data somewhere else.
 
 To try the Cloudflare runtime locally, with synthetic Access credentials and isolated D1 storage, run `npm run build` and then `npm run dev:worker:preview`.
 
