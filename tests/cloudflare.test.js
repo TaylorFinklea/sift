@@ -1094,6 +1094,9 @@ test("public privacy and support documents are self-contained HTML without scrip
   assert.match(privacy, /Effective November 9, 2026/u);
   assert.match(privacy, /Cloudflare Web Analytics/u);
   assert.match(privacy, /user-accessible library erasure feature/u);
+  assert.match(privacy, /mailto:taylor@finklea\.dev/u);
+  const support = await readFile(path.join(root, "public/support.html"), "utf8");
+  assert.match(support, /mailto:taylor@finklea\.dev/u);
 });
 
 test("public paths fail closed when ASSETS returns a private app-shell fallback", async () => {
