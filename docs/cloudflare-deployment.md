@@ -2,6 +2,10 @@
 
 Initial launch completed on 2026-11-01 under an owner-approved launch plan. Initial runtime/frontend source was `f0825fc`; that launch changed no application code. Existing Workers Free billing and local SQLite were preserved.
 
+## Access change — 2026-12-07 (public privacy and support pages)
+
+A new Access application, "Sift public pages", covers only `/privacy` and `/support` on the app hostname with the reusable Bypass policy (Everyone). The whole-host owner-only application is unchanged. Signed-out checks after the change: `/privacy` and `/support` render; `/` still redirects to the Access login; `/privacy/extra` reaches the Worker and returns `401 access_required`, because the Worker's allowlist is exact. No Worker deploy, DNS, billing or API key changes.
+
 ## Current release — 2026-11-26 (configured hostnames, refreshed UI)
 
 Owner-authorized source `c037e0d` (the same code as public commit `aabbe5d`) is deployed at https://sift.example.com and https://api.sift.example.com. Deployment `f5bf8f07-2be0-4ef9-98fb-292e8ebb935e` serves Worker version `d35c5743-1759-49c9-8e23-2b0471dbe767` at 100% (2026-11-26T20:32:42Z). It ships everything since the previous release: hostnames read from `SIFT_APP_HOST` and `SIFT_API_HOST` (the Worker fails closed without them), the refreshed web UI and front-end restructure, and Worker support for the public privacy and support pages. Access still protects the whole app hostname, so those pages stay behind sign-in until Access is changed. No migration ran.
